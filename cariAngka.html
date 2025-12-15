@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perbandingan Algoritma: Iteratif vs Rekursif</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .header p { color: #d1d5db; font-size: 1.1rem; }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .concept-box {
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .methods-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        .method-box { border-radius: 12px; padding: 15px; }
+        .method-iteratif { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); }
+        .method-rekursif { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); }
+        .slider-container { margin-bottom: 25px; }
+        .slider-container label { display: block; font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; }
+        input[type="range"] {
+            width: 100%; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.2); outline: none; cursor: pointer;
+            appearance: none; -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none; width: 24px; height: 24px; border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899); cursor: pointer;
+        }
+        .slider-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.85rem; color: #d1d5db; }
+        .btn {
+            width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-generate { background: linear-gradient(135deg, #10b981, #059669); color: white; margin-bottom: 15px; }
+        .btn-generate:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3); }
+        .btn-search { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; }
+        .btn-search:hover { transform: scale(1.02); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3); }
+        .success-box {
+            background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 12px; padding: 15px; color: #86efac;
+        }
+        input[type="number"] {
+            width: 100%; padding: 15px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1); color: white; font-size: 1rem;
+        }
+        input[type="number"]:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3); }
+        .tip-text { color: #9ca3af; font-size: 0.85rem; margin-top: 8px; }
+        .info-box { background: rgba(0, 0, 0, 0.3); border-radius: 12px; padding: 15px; }
+        .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .result-card { backdrop-filter: blur(10px); border-radius: 20px; padding: 25px; border: 2px solid; }
+        .result-card.winner { box-shadow: 0 10px 40px rgba(234, 179, 8, 0.3); transform: scale(1.02); transition: transform 0.3s; }
+        .result-iteratif { background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(21, 128, 61, 0.1)); border-color: rgba(34, 197, 94, 0.3); }
+        .result-iteratif.winner { border-color: #22c55e; }
+        .result-rekursif { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(109, 40, 217, 0.1)); border-color: rgba(59, 130, 246, 0.3); }
+        .result-rekursif.winner { border-color: #3b82f6; }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .stat-box { background: rgba(0, 0, 0, 0.3); border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+        .stat-label { color: #d1d5db; font-size: 0.8rem; margin-bottom: 5px; }
+        .stat-value { font-size: 1.8rem; font-weight: 700; }
+        .value-green { color: #86efac; }
+        .value-blue { color: #93c5fd; }
+        .warning-box { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 15px; margin-top: 15px; }
+        .conclusion-box {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(239, 68, 68, 0.2));
+            border: 1px solid rgba(249, 115, 22, 0.4); border-radius: 12px; padding: 20px; margin-top: 15px;
+        }
+        .recommendation-box { border-radius: 12px; padding: 15px; margin-bottom: 25px; font-size: 0.95rem; font-weight: 500; }
+        .rec-green { background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+        .rec-yellow { background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.4); color: #fde047; }
+        .rec-blue { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: #93c5fd; }
+        .footer-text { text-align: center; color: #9ca3af; font-size: 0.9rem; margin-top: 25px; }
+        .hidden { display: none; }
+        .array-preview { background: rgba(0, 0, 0, 0.3); border-radius: 12px; padding: 15px; margin-top: 15px; font-family: 'Courier New', monospace; }
+        .array-preview p { color: #93c5fd; font-size: 0.9rem; word-break: break-all; }
+        
+        @media (max-width: 768px) {
+            .methods-grid, .results-grid { grid-template-columns: 1fr; }
+            .header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Pencarian Angka</h1>
+            <p>Iteratif vs Rekursif: Mana yang Lebih Cepat?</p>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 15px; font-size: 1.3rem;">💡 Konsep Sederhana:</h3>
+            <div class="concept-box">
+                <p><strong>Array Random:</strong> Diisi dengan <span id="arraySize">10</span> angka acak, lalu diurutkan</p>
+                <p><strong>Contoh:</strong> [5, 18, 23, 47, 89, ...]</p>
+            </div>
+
+            <div class="methods-grid">
+                <div class="method-box method-iteratif">
+                    <p style="color: #86efac; font-weight: 600; margin-bottom: 5px;">🔄 Iteratif (Linear Search)</p>
+                    <p style="color: #d1d5db; font-size: 0.85rem;">Cek dari depan satu per satu</p>
+                    <p style="color: #9ca3af; font-size: 0.75rem; margin-top: 5px;">Kompleksitas: O(n)</p>
+                </div>
+
+                <div class="method-box method-rekursif">
+                    <p style="color: #93c5fd; font-weight: 600; margin-bottom: 5px;">🎯 Rekursif (Binary Search)</p>
+                    <p style="color: #d1d5db; font-size: 0.85rem;">Bagi dua array, cek tengah</p>
+                    <p style="color: #9ca3af; font-size: 0.75rem; margin-top: 5px;">Kompleksitas: O(log n)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="slider-container">
+                <label>Ukuran Array: <span id="nValue">10</span> elemen</label>
+                <input type="range" id="nSlider" min="10" max="1000000" step="10" value="10">
+                <div class="slider-labels">
+                    <span>10</span>
+                    <span style="color: #86efac;">50</span>
+                    <span style="color: #fde047;">200</span>
+                    <span style="color: #93c5fd;">1Juta</span>
+                </div>
+            </div>
+
+            <button class="btn btn-generate" id="generateBtn">🎲 Generate Array Random</button>
+
+            <div id="arrayGenerated" class="hidden">
+                <div class="success-box">
+                    <p>✅ Array berhasil di-generate dengan <span id="generatedCount">0</span> elemen!</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 25px;">
+                <label style="display: block; font-weight: 600; margin-bottom: 15px; font-size: 1.05rem;">🎯 Angka yang Dicari:</label>
+                <input type="number" id="targetInput" placeholder="Masukkan angka yang dicari...">
+                <p class="tip-text" id="tipText" style="display: none;">
+                    💡 Tip: Array berisi angka dari <span id="minVal">0</span> hingga <span id="maxVal">0</span>
+                </p>
+            </div>
+
+            <div id="recommendationBox" class="recommendation-box rec-green" style="margin-top: 25px;">
+                Array kecil (≤50): Iteratif (Linear Search) lebih cepat karena sederhana, tidak ada overhead rekursi!
+            </div>
+
+            <button class="btn btn-search" id="searchBtn">🚀 Mulai Pencarian</button>
+        </div>
+
+        <div id="resultsSection" class="hidden">
+            <div class="card">
+                <h3 style="margin-bottom: 15px; font-size: 1.2rem;">📋 Info Pencarian:</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="info-box">
+                        <p class="stat-label">Ukuran Array</p>
+                        <p style="font-size: 1.5rem; font-weight: 700; color: white;" id="resultArraySize">0</p>
+                    </div>
+                    <div class="info-box">
+                        <p class="stat-label">Angka Dicari</p>
+                        <p style="font-size: 1.5rem; font-weight: 700; color: #fde047;" id="resultTarget">0</p>
+                    </div>
+                </div>
+
+                <div id="arrayPreview"></div>
+                <div id="notFoundWarning" class="hidden warning-box">
+                    <p style="color: #fca5a5;">⚠️ Angka <span id="notFoundTarget">0</span> tidak ditemukan dalam array!</p>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-card result-iteratif" id="iteratifCard">
+                    <div class="result-header">
+                        <h3 style="font-size: 1.5rem;">⏱️ Iteratif</h3>
+                        <span class="trophy hidden" id="trophyIteratif">🏆</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Waktu</p>
+                        <p class="stat-value value-green" id="waktuIteratif">0.000000 ms</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Jumlah Langkah</p>
+                        <p class="stat-value value-green" id="langkahIteratif">0</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Ditemukan di Index</p>
+                        <p style="font-size: 1.3rem; font-weight: 700; color: white;" id="indexIteratif">-</p>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 12px; margin-top: 15px; font-size: 0.85rem; color: #d1d5db;">
+                        <strong>Linear Search:</strong> Cek dari depan, satu per satu sampai ketemu
+                    </div>
+                </div>
+
+                <div class="result-card result-rekursif" id="rekursifCard">
+                    <div class="result-header">
+                        <h3 style="font-size: 1.5rem;">⏱️ Rekursif</h3>
+                        <span class="trophy hidden" id="trophyRekursif">🏆</span>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Waktu</p>
+                        <p class="stat-value value-blue" id="waktuRekursif">0.000000 ms</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Jumlah Langkah</p>
+                        <p class="stat-value value-blue" id="langkahRekursif">0</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <p class="stat-label">Ditemukan di Index</p>
+                        <p style="font-size: 1.3rem; font-weight: 700; color: white;" id="indexRekursif">-</p>
+                    </div>
+
+                    <div style="background: rgba(0,0,0,0.2); border-radius: 8px; padding: 12px; margin-top: 15px; font-size: 0.85rem; color: #d1d5db;">
+                        <strong>Binary Search:</strong> Bagi dua array, cek tengah, ulang terus
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px; font-size: 1.2rem;">📊 Hasil:</h3>
+                <div id="resultSummary"></div>
+
+                <div class="conclusion-box">
+                    <p style="color: #fed7aa; margin-bottom: 10px;"><strong>🎓 Kesimpulan:</strong></p>
+                    <ul style="color: #fed7aa; font-size: 0.9rem; margin-left: 20px;">
+                        <li><strong>Array kecil (≤50):</strong> Iteratif sering menang karena simpel dan tanpa overhead.</li>
+                        <li><strong>Array besar (>200):</strong> Rekursif (Binary Search) menang telak karena efisiensi O(log n).</li>
+                        <li><strong>Contoh Nyata:</strong> Mencari di buku telepon tebal (Binary) vs membaca satu-satu (Linear).</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <p class="footer-text">💡 Generate array dulu, lalu masukkan angka yang ingin dicari!</p>
+    </div>
+
+    <script>
+        let generatedArray = [];
+        let n = 10;
+
+        const nSlider = document.getElementById('nSlider');
+        const nValue = document.getElementById('nValue');
+        const arraySize = document.getElementById('arraySize');
+        const generateBtn = document.getElementById('generateBtn');
+        const searchBtn = document.getElementById('searchBtn');
+        const targetInput = document.getElementById('targetInput');
+        const recommendationBox = document.getElementById('recommendationBox');
+
+        // Update slider value
+        nSlider.addEventListener('input', function() {
+            n = parseInt(this.value);
+            nValue.textContent = n.toLocaleString();
+            arraySize.textContent = n;
+            generatedArray = [];
+            document.getElementById('arrayGenerated').classList.add('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('tipText').style.display = 'none';
+            updateRecommendation();
+        });
+
+        // Update recommendation based on n
+        function updateRecommendation() {
+            if (n <= 50) {
+                recommendationBox.className = 'recommendation-box rec-green';
+                recommendationBox.textContent = 'Array kecil (≤50): Iteratif (Linear Search) lebih cepat karena sederhana, tidak ada overhead rekursi!';
+            } else if (n > 50 && n <= 200) {
+                recommendationBox.className = 'recommendation-box rec-yellow';
+                recommendationBox.textContent = 'Array sedang (50-200): Zona transisi! Keduanya memiliki performa hampir sama.';
+            } else {
+                recommendationBox.className = 'recommendation-box rec-blue';
+                recommendationBox.textContent = 'Array besar (>200): Rekursif (Binary Search) JAUH lebih unggul! Efisiensi logaritmik menang telak.';
+            }
+        }
+
+        // Generate random array
+        function generateRandomArray(size) {
+            // Optimasi untuk array besar agar browser tidak hang
+            const arr = new Int32Array(size);
+            for (let i = 0; i < size; i++) {
+                arr[i] = Math.floor(Math.random() * (size * 10)) + 1;
+            }
+            return Array.from(arr).sort((a, b) => a - b);
+        }
+
+        // Linear Search (Iteratif)
+        function linearSearch(arr, target) {
+            let steps = 0;
+            for (let i = 0; i < arr.length; i++) {
+                steps++;
+                if (arr[i] === target) {
+                    return { found: true, index: i, steps };
+                }
+            }
+            return { found: false, index: -1, steps };
+        }
+
+        // Binary Search (Rekursif)
+        function binarySearchRecursive(arr, target, left = 0, right = arr.length - 1, steps = 0) {
+            steps++;
+            
+            if (left > right) {
+                return { found: false, index: -1, steps };
+            }
+            
+            const mid = Math.floor((left + right) / 2);
+            
+            if (arr[mid] === target) {
+                return { found: true, index: mid, steps };
+            }
+            
+            if (arr[mid] > target) {
+                return binarySearchRecursive(arr, target, left, mid - 1, steps);
+            } else {
+                return binarySearchRecursive(arr, target, mid + 1, right, steps);
+            }
+        }
+
+        // Generate array button
+        generateBtn.addEventListener('click', function() {
+            generatedArray = generateRandomArray(n);
+            document.getElementById('arrayGenerated').classList.remove('hidden');
+            document.getElementById('generatedCount').textContent = generatedArray.length.toLocaleString();
+            
+            document.getElementById('tipText').style.display = 'block';
+            document.getElementById('minVal').textContent = generatedArray[0];
+            document.getElementById('maxVal').textContent = generatedArray[generatedArray.length - 1];
+        });
+
+        // Search button
+        searchBtn.addEventListener('click', function() {
+            if (generatedArray.length === 0) {
+                alert('Silakan generate array terlebih dahulu dengan menekan tombol "🎲 Generate Array Random"!');
+                return;
+            }
+
+            const target = parseInt(targetInput.value);
+            if (!targetInput.value || isNaN(target)) {
+                alert('Masukkan angka yang valid!');
+                return;
+            }
+
+            // Perform searches
+            const startIteratif = performance.now();
+            const resultIteratif = linearSearch(generatedArray, target);
+            const endIteratif = performance.now();
+            const timeIteratif = (endIteratif - startIteratif).toFixed(6);
+
+            const startRekursif = performance.now();
+            const resultRekursif = binarySearchRecursive(generatedArray, target);
+            const endRekursif = performance.now();
+            const timeRekursif = (endRekursif - startRekursif).toFixed(6);
+
+            const diff = Math.abs(parseFloat(timeRekursif) - parseFloat(timeIteratif)).toFixed(6);
+            const winner = parseFloat(timeRekursif) < parseFloat(timeIteratif) ? 'rekursif' : 'iteratif';
+
+            // Display results
+            displayResults({
+                target,
+                iteratif: {
+                    time: timeIteratif,
+                    steps: resultIteratif.steps,
+                    index: resultIteratif.index,
+                    found: resultIteratif.found
+                },
+                rekursif: {
+                    time: timeRekursif,
+                    steps: resultRekursif.steps,
+                    index: resultRekursif.index,
+                    found: resultRekursif.found
+                },
+                diff,
+                winner
+            });
+        });
+
+        function displayResults(results) {
+            document.getElementById('resultsSection').classList.remove('hidden');
+            
+            // Info section
+            document.getElementById('resultArraySize').textContent = generatedArray.length.toLocaleString();
+            document.getElementById('resultTarget').textContent = results.target;
+
+            // Array preview
+            const previewDiv = document.getElementById('arrayPreview');
+            if (generatedArray.length <= 20) {
+                previewDiv.innerHTML = `
+                    <div class="array-preview">
+                        <p style="color: #9ca3af; font-size: 0.8rem; margin-bottom: 8px;">Array yang Dibuat:</p>
+                        <p>[${generatedArray.join(', ')}]</p>
+                    </div>
+                `;
+            } else {
+                previewDiv.innerHTML = `
+                    <div class="array-preview">
+                        <p style="color: #9ca3af; font-size: 0.8rem; margin-bottom: 8px;">Preview Array (10 pertama):</p>
+                        <p>[${generatedArray.slice(0, 10).join(', ')}, ...]</p>
+                    </div>
+                `;
+            }
+
+            // Not found warning
+            const notFoundDiv = document.getElementById('notFoundWarning');
+            if (!results.iteratif.found) {
+                notFoundDiv.classList.remove('hidden');
+                document.getElementById('notFoundTarget').textContent = results.target;
+            } else {
+                notFoundDiv.classList.add('hidden');
+            }
+
+            // Iteratif results
+            document.getElementById('waktuIteratif').textContent = results.iteratif.time + ' ms';
+            document.getElementById('langkahIteratif').textContent = results.iteratif.steps;
+            document.getElementById('indexIteratif').textContent = results.iteratif.found ? results.iteratif.index : 'Tidak ditemukan';
+
+            // Rekursif results
+            document.getElementById('waktuRekursif').textContent = results.rekursif.time + ' ms';
+            document.getElementById('langkahRekursif').textContent = results.rekursif.steps;
+            document.getElementById('indexRekursif').textContent = results.rekursif.found ? results.rekursif.index : 'Tidak ditemukan';
+
+            // Winner highlights
+            const iteratifCard = document.getElementById('iteratifCard');
+            const rekursifCard = document.getElementById('rekursifCard');
+            const trophyIteratif = document.getElementById('trophyIteratif');
+            const trophyRekursif = document.getElementById('trophyRekursif');
+
+            iteratifCard.classList.remove('winner');
+            rekursifCard.classList.remove('winner');
+            trophyIteratif.classList.add('hidden');
+            trophyRekursif.classList.add('hidden');
+
+            // Only show winner if found
+            if (results.iteratif.found) {
+                if (results.winner === 'iteratif') {
+                    iteratifCard.classList.add('winner');
+                    trophyIteratif.classList.remove('hidden');
+                } else {
+                    rekursifCard.classList.add('winner');
+                    trophyRekursif.classList.remove('hidden');
+                }
+            }
+
+            // Summary (Ini bagian yang saya perbaiki)
+            const summaryDiv = document.getElementById('resultSummary');
+            
+            if (results.iteratif.found) {
+                const stepDiff = results.iteratif.steps - results.rekursif.steps;
+                const winnerText = results.winner === 'rekursif' ? 'REKURSIF (Binary Search)' : 'ITERATIF (Linear Search)';
+                const winnerColor = results.winner === 'rekursif' ? '#93c5fd' : '#86efac';
+
+                summaryDiv.innerHTML = `
+                    <div class="info-box" style="text-align: center;">
+                        <p style="color: #d1d5db; font-size: 1rem; margin-bottom: 10px;">
+                            🏆 <strong>Pemenang:</strong> 
+                            <span style="font-size: 1.2rem; font-weight: 700; color: ${winnerColor};">
+                                ${winnerText}
+                            </span>
+                        </p>
+                        <hr style="border-color: rgba(255,255,255,0.1); margin: 10px 0;">
+                        <p style="color: #d1d5db; font-size: 0.95rem;">
+                            Selisih waktu: <span style="font-weight: 700; color: #fde047;">${results.diff} ms</span>
+                        </p>
+                        <p style="color: #d1d5db; font-size: 0.95rem; margin-top: 5px;">
+                            Efisiensi langkah: <span style="font-weight: 700; color: #c084fc;">
+                                ${stepDiff > 0 ? `Rekursif ${stepDiff} langkah lebih hemat!` : 'Iteratif lebih sedikit langkah'}
+                            </span>
+                        </p>
+                    </div>
+                `;
+            } else {
+                summaryDiv.innerHTML = `
+                    <div style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 12px; padding: 20px;">
+                        <p style="color: #fca5a5; font-size: 0.95rem;">
+                            <strong>❌ Angka tidak ditemukan!</strong>
+                        </p>
+                        <p style="color: #fecaca; font-size: 0.85rem; margin-top: 8px;">
+                            Kedua algoritma tetap dijalankan sampai akhir array untuk membandingkan langkah pengecekan gagal.
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Scroll to results
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>
